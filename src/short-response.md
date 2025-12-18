@@ -15,12 +15,12 @@ For example, a `Notification` and an `EmailNotification` have an inheritance rel
 
 ### Response 1
 
-1. Your response...
-2. Your response...
-3. Your response...
-4. Your response...
-5. Your response...
-6. Your response...
+1. *Composition*. Each house can have a different number of rooms.
+2. *Inheritance*. A bicycle is a **type** of vehicle.
+3. *Composition*. Each school can have a different number of teachers.
+4. *Inheritance*. A penguin is a **type** of bird.
+5. *Inheritance*. A order item is a **type** of order. 
+6. *Composition*. Each bank account has a different set of checking accounts. A bank account holds the checking accounts, and does not reference the bank account because the bank account has no set values to reference. 
 
 ---
 
@@ -34,9 +34,9 @@ b) In the `Library` class from Problem 2, the `books` and `checkedOut` arrays ar
 
 ### Response 2
 
-a) Your response...
+a) The purpose of making a property *private* is to keep it **safe** from manual changes. For example, in a `BankAccount` class, you would keep `currTotalAmount` a private property because if it were public, not only can you change the value for your own benefit, but others can lower it themselves.
 
-b) Your response...
+b) The design choice to make `books` and `checkedOut` arrays private is very straightforward. Keeping them public means people can manually change the *values* of the arrays. Some things that could go wrong are the sudden addition of randomly named books to the `books` array, or even worse, the deletion of the array itself. For `checkedOut`, people could potentially steal *books* by just changing the checkout status from `true` to `false`.
 
 ---
 
@@ -80,12 +80,53 @@ c) Explain why the `withdraw` method in the original code has a logic flaw, and 
 
 ### Response 3
 
-a) Your response...
+a) The properties that should be made **private** are, `balance` and `transactions` and `ownerName`. Each of these can be modified directly, and the values can change, or worse, be erased. The `balance` can be brought down to the negatives to make it seem you are under a lot of debt, the `transactions` history can be deleted, and someone can steal your bank account and put it under their name by changing `ownerName`!
 
 b) Your rewritten class...
 
 ```js
 // Write your fixed BankAccount class here
+class BankAccount {
+  #ownerName;
+  #balance = 0;
+  #transactions = [];
+
+  constructor(ownerName, initialBalance) {
+    this.#ownerName = ownerName;
+    this.#balance = initialBalance;
+  }
+
+  deposit(amount) {
+    this.#balance += amount;
+    this.#transactions.push({ type: 'deposit', amount });
+  }
+
+  withdraw(amount) {
+    if(this.#balance <= amount){
+      return `Insufficient funds`
+      } else {
+        this.#balance -= amount;
+        this.#transactions.push({ type: 'withdrawal', amount });
+      }
+  }
+
+  getOwnerName(){
+    return this.#ownerName;
+  }
+
+  getBalance(){
+    return this.#balance;
+  }
+
+  getTransactionsHistory(){
+    return this.#transactions;
+  }
+}
+
+// Example usage that demonstrates the problem:
+const account = new BankAccount("Alice", 1000);
+account.balance = 1000000;  // Unable to be invoked, can only be accessed through a scoped method
+account.transactions = [];   // Unable to be invoked, can only be accessed through a scoped method
 ```
 
-c) Your response...
+c) The withdraw method in the original code has a logic flaw because if the person wanted to withdraw $100 from his balance, but only has $50 he should'nt be able to withdraw the **amount** they asked for. So we need to stop this by adding a simple `if` and `else` method to stop such transactions from happening and robbing the bank!
